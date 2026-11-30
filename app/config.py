@@ -25,6 +25,13 @@ class Settings:
     postgres_user: str = "bot"
     log_level: str = "INFO"
     health_port: int = 8080
+    llm_api_key: str = field(default="", repr=False)
+    llm_base_url: str = ""
+    llm_model: str = ""
+    llm_timeout: float = 30.0
+    llm_max_tokens: int = 1000
+    history_max_messages: int = 20
+    history_max_chars: int = 12000
 
     @classmethod
     def load(
@@ -46,6 +53,24 @@ class Settings:
                 return result
             except ValueError:
                 raise ConfigError(f"{key}: нужен номер порта от 1 до 65535.") from None
+
+        def positive_int(key: str, default: str) -> int:
+            try:
+                result = int(value(key, default))
+                if result <= 0:
+                    raise ValueError
+                return result
+            except ValueError:
+                raise ConfigError(f"{key}: требуется положительное целое число.") from None
+
+        def positive_float(key: str, default: str) -> float:
+            try:
+                result = float(value(key, default))
+                if not 0 < result < float("inf"):
+                    raise ValueError
+                return result
+            except ValueError:
+                raise ConfigError(f"{key}: требуется положительное конечное число.") from None
 
         token = value("BOT_TOKEN")
         try:
@@ -86,4 +111,11 @@ class Settings:
             postgres_user=value("POSTGRES_USER", "bot"),
             log_level=level,
             health_port=port("HEALTH_PORT", "8080"),
+            llm_api_key=value("LLM_API_KEY"),
+            llm_base_url=value("LLM_BASE_URL"),
+            llm_model=value("LLM_MODEL"),
+            llm_timeout=positive_float("LLM_TIMEOUT", "30.0"),
+            llm_max_tokens=positive_int("LLM_MAX_TOKENS", "1000"),
+            history_max_messages=positive_int("HISTORY_MAX_MESSAGES", "20"),
+            history_max_chars=positive_int("HISTORY_MAX_CHARS", "12000"),
         )

@@ -37,6 +37,20 @@ async def test_telegram_failure_closes_pool_and_session(monkeypatch):
     # Arrange
     from app import __main__ as application
 
+    monkeypatch.setattr(
+        application,
+        "initialize_schema",
+        AsyncMock(),
+    )
+
+    llm = Mock(close=AsyncMock())
+
+    monkeypatch.setattr(
+        application,
+        "LLMClient",
+        Mock(return_value=llm),
+    )
+
     pool = Mock(close=AsyncMock())
     bot = Mock(
         get_me=AsyncMock(side_effect=ConnectionError("proxy offline")),
@@ -51,11 +65,20 @@ async def test_telegram_failure_closes_pool_and_session(monkeypatch):
     # Assert
     pool.close.assert_awaited_once()
     bot.session.close.assert_awaited_once()
+    llm.close.assert_awaited_once()
 
 
 async def test_db_failure_closes_http_session(monkeypatch):
     # Arrange
     from app import __main__ as application
+
+    llm = Mock(close=AsyncMock())
+
+    monkeypatch.setattr(
+        application,
+        "LLMClient",
+        Mock(return_value=llm),
+    )
 
     bot = Mock(session=Mock(close=AsyncMock()))
     monkeypatch.setattr(application, "create_pool", AsyncMock(side_effect=ConnectionError))
@@ -65,6 +88,7 @@ async def test_db_failure_closes_http_session(monkeypatch):
         await application.run(Settings(bot_token="unused", postgres_password="unused"))
     # Assert
     bot.session.close.assert_awaited_once()
+    llm.close.assert_awaited_once()
 
 
 async def test_http_proxy_receives_connect_and_failure_has_no_direct_fallback(unused_tcp_port):
