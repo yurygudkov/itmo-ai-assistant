@@ -1,4 +1,5 @@
 import logging
+from datetime import UTC, datetime
 from time import perf_counter
 from uuid import uuid4
 
@@ -6,6 +7,7 @@ from openai import APIError, APITimeoutError, AsyncOpenAI
 from openai.types.chat import ChatCompletion, ChatCompletionMessageParam, ChatCompletionToolParam
 
 from app.config import ConfigError, Settings
+from app.lab3.telemetry import record_llm
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +47,9 @@ class LLMClient:
 
         request_id = uuid4().hex
         started = perf_counter()
+        began = datetime.now(UTC)
+        response = None
+        success = False
 
         logger.info(
             "LLM request started: id=%s model=%s",
@@ -87,9 +92,11 @@ class LLMClient:
 
         else:
             logger.info("LLM request succeeded: id=%s", request_id)
+            success = True
             return content
 
         finally:
+            record_llm(self._model, began, perf_counter() - started, response, success)
             logger.info(
                 "LLM request finished: id=%s duration=%.3f s",
                 request_id,
@@ -106,6 +113,10 @@ class LLMClient:
         if temperature not in (0.0, 0.3, 0.7, 1.0):
             raise ValueError("Некорректная температура.")
 
+        started = perf_counter()
+        began = datetime.now(UTC)
+        response = None
+        success = False
         try:
             response = await self._client.chat.completions.create(
                 model=self._model,
@@ -132,6 +143,7 @@ class LLMClient:
             if not choice.message.content and not choice.message.tool_calls:
                 raise LLMError("Модель вернула пустой ответ.")
 
+            success = True
             return response
 
         except APITimeoutError:
@@ -139,6 +151,9 @@ class LLMClient:
 
         except APIError:
             raise LLMError("Сервис языковой модели недоступен.") from None
+
+        finally:
+            record_llm(self._model, began, perf_counter() - started, response, success)
 
     async def close(self) -> None:
         await self._client.close()

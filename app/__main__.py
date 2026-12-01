@@ -4,12 +4,16 @@ import logging
 
 from aiogram import Dispatcher
 
-from app.agent.agent import Agent
 from app.config import ConfigError, Settings
 from app.db import create_pool
 from app.handlers.commands import router as commands_router
+from app.handlers.lab3 import router as lab3_router
 from app.handlers.messages import router as messages_router
 from app.health import HealthState, start_health_server
+from app.lab3.notifications import BriefingService, NotificationWorker
+from app.lab3.repository import Lab3Repository
+from app.lab3.supervisor import Supervisor
+from app.lab3.telegram import PrivateDestinationMiddleware
 from app.llm.client import LLMClient
 from app.logging_setup import configure_logging
 from app.mcp_client.client import MCPClient, MCPError
@@ -32,6 +36,7 @@ async def run(settings: Settings) -> None:
     bot = create_bot(settings)
     runner = None
     llm = None
+    worker_task = None
 
     try:
         llm = LLMClient(settings)
@@ -57,11 +62,9 @@ async def run(settings: Settings) -> None:
         timezones = TimezoneRepository(state.pool)
         audit = AuditRepository(state.pool)
 
-        agent = Agent(
-            llm=llm,
-            mcp=mcp,
-            pending_actions=pending_actions,
-        )
+        lab3 = Lab3Repository(state.pool)
+        agent = Supervisor(llm, mcp, pending_actions, lab3)
+        worker = NotificationWorker(lab3, BriefingService(lab3, mcp), bot.send_message)
 
         assistant = AssistantService(
             llm=llm,
@@ -73,6 +76,7 @@ async def run(settings: Settings) -> None:
             pending_actions=pending_actions,
             timezones=timezones,
             audit=audit,
+            trace_store=lab3,
         )
         logger.info("PostgreSQL подключён: SELECT 1 выполнен.")
 
@@ -101,16 +105,20 @@ async def run(settings: Settings) -> None:
             )
         )
 
+        dispatcher.update.outer_middleware(PrivateDestinationMiddleware(lab3))
+        dispatcher.include_router(lab3_router)
         dispatcher.include_router(commands_router)
         dispatcher.include_router(messages_router)
 
         runner = await start_health_server(state, settings.health_port)
 
+        worker_task = asyncio.create_task(worker.run())
         state.polling_task = asyncio.create_task(
             dispatcher.start_polling(
                 bot,
                 db=state.pool,
                 assistant=assistant,
+                lab3=lab3,
                 model_name=settings.llm_model,
                 allowed_updates=dispatcher.resolve_used_update_types(),
                 close_bot_session=False,
@@ -122,6 +130,9 @@ async def run(settings: Settings) -> None:
 
     finally:
         state.initialized = False
+        if worker_task is not None:
+            worker_task.cancel()
+            await asyncio.gather(worker_task, return_exceptions=True)
 
         try:
             if state.polling_task and not state.polling_task.done():

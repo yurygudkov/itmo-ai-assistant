@@ -23,6 +23,7 @@ from app.agent.read_requests import (
     preserve_weather_location,
     weather_followup,
 )
+from app.agent.relative_time import relative_reminder
 from app.agent.tools import build_tools
 from app.llm.client import LLMClient
 from app.mcp_client.client import MCPClient, MCPError
@@ -248,7 +249,8 @@ class Agent:
 
         required_tool = None
         clarification_city = weather_followup(messages, query)
-        if reminder_request and timed:
+        relative = relative_reminder(query, now)
+        if relative or (reminder_request and timed):
             required_tool = "add_reminder"
         elif not reminder_request and (clarification_city or WEATHER_REQUEST.search(query)):
             required_tool = "get_weather"
@@ -278,6 +280,18 @@ class Agent:
         allowed_names = {tool["function"]["name"] for tool in tools}
         if required_tool and required_tool not in allowed_names:
             return unavailable
+        if relative:
+            if not timezone_configured:
+                return AgentResult("Настройте часовой пояс командой /timezone.")
+            due = datetime.fromisoformat(relative["remind_at"])
+            return await self._prepare_reminder(
+                user_id,
+                relative,
+                ("add_reminder",),
+                timezone_name,
+                explicit_offset=due.utcoffset(),
+                now=now,
+            )
         if clarification_city:
             return await self._read_required_tool("get_weather", {"city": clarification_city})
 

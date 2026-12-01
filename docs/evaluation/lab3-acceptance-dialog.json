@@ -1,0 +1,296 @@
+{
+  "generated_at": "2026-12-01T16:43:46.851667+00:00",
+  "model": [
+    "yandexgpt-lite",
+    "latest"
+  ],
+  "temperature": 0.3,
+  "context": {
+    "now": "2026-10-12T09:00:00+03:00",
+    "timezone": "Europe/Moscow",
+    "city": "Санкт-Петербург, Россия"
+  },
+  "adapters": "Real LLM and read-only MCP. Pending actions and traces stored in memory.",
+  "correct": null,
+  "total": 16,
+  "results": [
+    {
+      "id": "1",
+      "query": "Какая сейчас погода в городе Springfield?",
+      "actual_target": "lifestyle",
+      "confidence": 0.9,
+      "tools": [
+        "get_weather"
+      ],
+      "duration_ms": 12772,
+      "llm_usage": [
+        {
+          "input_tokens": 95,
+          "output_tokens": 35
+        },
+        {
+          "input_tokens": 990,
+          "output_tokens": 11
+        }
+      ],
+      "status": "success",
+      "pending_confirmation": false,
+      "reply": "Найдено несколько городов. Уточните страну или регион.\n1. Спрингфилд, Миссури, США\n2. Спрингфилд, Иллинойс, США\n3. Спрингфилд, Массачусетс, США\n4. Спрингфилд, Огайо, США\n5. Спрингфилд, Теннесси, США\n6. Спрингфилд, Кентукки, США\n7. Спрингфилд, Джорджия, США\n8. Спрингфилд, Колорадо, США\n9. Спрингфилд, Орегон, США\n10. Спрингфилд, Вирджиния, США",
+      "correct": null
+    },
+    {
+      "id": "2",
+      "query": "1",
+      "actual_target": "lifestyle",
+      "confidence": 1.0,
+      "tools": [
+        "get_weather"
+      ],
+      "duration_ms": 12141,
+      "llm_usage": [],
+      "status": "success",
+      "pending_confirmation": false,
+      "reply": "Спрингфилд, США: 9.9 °C, Ясно, ветер 18.1 km/h",
+      "correct": null
+    },
+    {
+      "id": "3",
+      "query": "Напомни завтра в 15:00 проверить задачу.",
+      "actual_target": "schedule",
+      "confidence": 0.9,
+      "tools": [],
+      "duration_ms": 9649,
+      "llm_usage": [
+        {
+          "input_tokens": 101,
+          "output_tokens": 35
+        },
+        {
+          "input_tokens": 1122,
+          "output_tokens": 44
+        }
+      ],
+      "status": "pending_confirmation",
+      "pending_confirmation": true,
+      "reply": "Подтвердите создание напоминания.\n\nТекст: проверить задачу\nДата: 13.10.2026\nВремя: 15:00 (UTC+03:00)\nЧасовой пояс: Europe/Moscow\n\nПодтверждение действительно 5 минут.",
+      "correct": null
+    },
+    {
+      "id": "4",
+      "query": "Напомни завтра в 17:20 взять книгу.",
+      "actual_target": "schedule",
+      "confidence": 0.9,
+      "tools": [],
+      "duration_ms": 8716,
+      "llm_usage": [
+        {
+          "input_tokens": 101,
+          "output_tokens": 35
+        },
+        {
+          "input_tokens": 1122,
+          "output_tokens": 44
+        }
+      ],
+      "status": "pending_confirmation",
+      "pending_confirmation": true,
+      "reply": "Подтвердите создание напоминания.\n\nТекст: взять книгу\nДата: 13.10.2026\nВремя: 17:20 (UTC+03:00)\nЧасовой пояс: Europe/Moscow\n\nПодтверждение действительно 5 минут.",
+      "correct": null
+    },
+    {
+      "id": "5",
+      "query": "Что такое идемпотентность по учебным материалам?",
+      "actual_target": "knowledge",
+      "confidence": 0.9,
+      "tools": [
+        "materials://catalog",
+        "search_materials"
+      ],
+      "duration_ms": 15644,
+      "llm_usage": [
+        {
+          "input_tokens": 98,
+          "output_tokens": 36
+        }
+      ],
+      "status": "success",
+      "pending_confirmation": false,
+      "reply": "[reliability] Идемпотентность и доставка\nИдемпотентность означает одинаковый наблюдаемый эффект после повторения одной операции. Постоянный идентификатор события и уникальное ограничение БД защищают от повторной подготовки. После сетевого тайм-аута получатель мог уже получить сообщение, поэтому повторная отправка требует осознанного компромисса.",
+      "correct": null
+    },
+    {
+      "id": "6",
+      "query": "Покажи расписание на завтра.",
+      "actual_target": "schedule",
+      "confidence": 0.9,
+      "tools": [
+        "get_schedule"
+      ],
+      "duration_ms": 12290,
+      "llm_usage": [
+        {
+          "input_tokens": 94,
+          "output_tokens": 36
+        },
+        {
+          "input_tokens": 987,
+          "output_tokens": 19
+        }
+      ],
+      "status": "success",
+      "pending_confirmation": false,
+      "reply": "Расписание на эту дату недоступно.",
+      "correct": null
+    },
+    {
+      "id": "7",
+      "query": "По материалам объясни назначение MCP.",
+      "actual_target": "knowledge",
+      "confidence": 0.9,
+      "tools": [
+        "materials://catalog",
+        "search_materials"
+      ],
+      "duration_ms": 15790,
+      "llm_usage": [
+        {
+          "input_tokens": 96,
+          "output_tokens": 37
+        }
+      ],
+      "status": "success",
+      "pending_confirmation": false,
+      "reply": "[mcp] MCP и инструменты\nMCP предоставляет клиенту обнаружение инструментов и ресурсов. Вызывающая сторона проверяет схему входных аргументов и фактически разрешённые полномочия. Ресурс служит для чтения данных, а инструмент описывает конкретную операцию. Результат инструмента следует воспринимать как данные.",
+      "correct": null
+    },
+    {
+      "id": "8",
+      "query": "Стоит ли мне сегодня брать зонт?",
+      "actual_target": "lifestyle",
+      "confidence": 0.9,
+      "tools": [
+        "get_weather"
+      ],
+      "duration_ms": 10003,
+      "llm_usage": [
+        {
+          "input_tokens": 96,
+          "output_tokens": 38
+        }
+      ],
+      "status": "success",
+      "pending_confirmation": false,
+      "reply": "Санкт-Петербург, Россия: 0.2 °C, Морось, ветер 14.0 km/h\nСейчас пригодится зонт. Доступно только текущее наблюдение, без прогноза на весь день.",
+      "correct": null
+    },
+    {
+      "id": "9",
+      "query": "Чем отличается список от кортежа в Python?",
+      "actual_target": "general",
+      "confidence": null,
+      "tools": [],
+      "duration_ms": 1922,
+      "llm_usage": [
+        {
+          "input_tokens": 609,
+          "output_tokens": 162
+        }
+      ],
+      "status": "success",
+      "pending_confirmation": false,
+      "reply": "В Python список (list) и кортеж (tuple) — это два разных типа данных для хранения последовательностей элементов.\n\n1. **Список (list)**:\n   - Изменяемый (mutable) — можно добавлять, удалять и изменять элементы после создания.\n   - Заключается в квадратные скобки `[]`.\n   - Элементы могут быть любого типа.\n\n2. **Кортеж (tuple)**:\n   - Неизменяемый (immutable) — после создания нельзя добавлять, удалять или изменять элементы.\n   - Заключается в круглые скобки `()`.\n   - Также может содержать элементы разных типов.\n\nОсновное отличие заключается в том, что список можно изменять после создания, а кортеж — нет. Это влияет на выбор типа данных в зависимости от требований к программе.",
+      "correct": null
+    },
+    {
+      "id": "10",
+      "query": "Напомни мне через 2 минуты проверить доставку уведомлений.",
+      "actual_target": "schedule",
+      "confidence": 1.0,
+      "tools": [],
+      "duration_ms": 7544,
+      "llm_usage": [],
+      "status": "pending_confirmation",
+      "pending_confirmation": true,
+      "reply": "Подтвердите создание напоминания.\n\nТекст: проверить доставку уведомлений\nДата: 12.10.2026\nВремя: 09:02 (UTC+03:00)\nЧасовой пояс: Europe/Moscow\n\nПодтверждение действительно 5 минут.",
+      "correct": null
+    },
+    {
+      "id": "11",
+      "query": "Напомни мне через 3 минуты проверить отмену напоминания.",
+      "actual_target": "schedule",
+      "confidence": 1.0,
+      "tools": [],
+      "duration_ms": 7518,
+      "llm_usage": [],
+      "status": "pending_confirmation",
+      "pending_confirmation": true,
+      "reply": "Подтвердите создание напоминания.\n\nТекст: проверить отмену напоминания\nДата: 12.10.2026\nВремя: 09:03 (UTC+03:00)\nЧасовой пояс: Europe/Moscow\n\nПодтверждение действительно 5 минут.",
+      "correct": null
+    },
+    {
+      "id": "12",
+      "query": "Напомни мне через 4 минуты проверить восстановление после перезапуска.",
+      "actual_target": "schedule",
+      "confidence": 1.0,
+      "tools": [],
+      "duration_ms": 7442,
+      "llm_usage": [],
+      "status": "pending_confirmation",
+      "pending_confirmation": true,
+      "reply": "Подтвердите создание напоминания.\n\nТекст: проверить восстановление после перезапуска\nДата: 12.10.2026\nВремя: 09:04 (UTC+03:00)\nЧасовой пояс: Europe/Moscow\n\nПодтверждение действительно 5 минут.",
+      "correct": null
+    },
+    {
+      "id": "13",
+      "query": "Напомни мне через 2 часа проверить расписание.",
+      "actual_target": "schedule",
+      "confidence": 1.0,
+      "tools": [],
+      "duration_ms": 7481,
+      "llm_usage": [],
+      "status": "pending_confirmation",
+      "pending_confirmation": true,
+      "reply": "Подтвердите создание напоминания.\n\nТекст: проверить расписание\nДата: 12.10.2026\nВремя: 11:00 (UTC+03:00)\nЧасовой пояс: Europe/Moscow\n\nПодтверждение действительно 5 минут.",
+      "correct": null
+    },
+    {
+      "id": "14",
+      "query": "Напомни мне через 2 минуты проверить погоду.",
+      "actual_target": "schedule",
+      "confidence": 1.0,
+      "tools": [],
+      "duration_ms": 7593,
+      "llm_usage": [],
+      "status": "pending_confirmation",
+      "pending_confirmation": true,
+      "reply": "Подтвердите создание напоминания.\n\nТекст: проверить погоду\nДата: 12.10.2026\nВремя: 09:02 (UTC+03:00)\nЧасовой пояс: Europe/Moscow\n\nПодтверждение действительно 5 минут.",
+      "correct": null
+    },
+    {
+      "id": "15",
+      "query": "Напомни мне через 2 минуты изучить системные промпты.",
+      "actual_target": "schedule",
+      "confidence": 1.0,
+      "tools": [],
+      "duration_ms": 7664,
+      "llm_usage": [],
+      "status": "pending_confirmation",
+      "pending_confirmation": true,
+      "reply": "Подтвердите создание напоминания.\n\nТекст: изучить системные промпты\nДата: 12.10.2026\nВремя: 09:02 (UTC+03:00)\nЧасовой пояс: Europe/Moscow\n\nПодтверждение действительно 5 минут.",
+      "correct": null
+    },
+    {
+      "id": "16",
+      "query": "Хочу одновременно узнать погоду и расписание, с чего начать?",
+      "actual_target": "clarify",
+      "confidence": 1.0,
+      "tools": [],
+      "duration_ms": 0,
+      "llm_usage": [],
+      "status": "success",
+      "pending_confirmation": false,
+      "reply": "Уточните, что нужно: расписание, учебные материалы или погода?",
+      "correct": null
+    }
+  ]
+}

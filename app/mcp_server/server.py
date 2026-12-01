@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 from mcp.server.mcpserver import Context, MCPServer
 from pydantic import BaseModel, Field
 
+from app.mcp_server.materials import catalog, search
 from app.mcp_server.reminders import ReminderArguments, ReminderResult, add_reminder
 from app.mcp_server.schedule import get_schedule, get_week_schedule, load_schedule
 from app.mcp_server.trusted_context import require_trusted_context
@@ -145,6 +146,10 @@ async def reminder_tool(
         text=arguments.text,
         remind_at=arguments.remind_at.isoformat(),
     )
+
+
+server.tool(name="search_materials", structured_output=True)(search)
+server.resource("materials://catalog", mime_type="application/json")(catalog)
 
 
 if __name__ == "__main__":

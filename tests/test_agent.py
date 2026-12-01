@@ -824,3 +824,47 @@ async def test_schedule_rejects_answer_without_tool(dependencies):
     assert "две пары" not in result.text
     assert llm.generate_with_tools.await_args.kwargs["required_tool"] == "get_schedule"
     mcp.call_tool.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    ("interval", "minutes", "instant", "body"),
+    [
+        ("2 минуты", 2, "2026-12-01T15:59:59+00:00", "проверить отмену напоминания"),
+        ("3 минуты", 3, "2026-12-31T22:59:47+00:00", "проверить расписание"),
+        ("4 минуты", 4, "2026-03-29T00:58:37+00:00", "проверить восстановление после перезапуска"),
+        ("2 часа", 120, "2026-10-25T00:58:37+00:00", "проверить погоду"),
+        ("две минуты", 2, "2026-10-25T00:59:37+00:00", "изучить системные промпты"),
+    ],
+)
+async def test_relative_reminder_after_specialist_history(
+    dependencies, interval, minutes, instant, body
+):
+    from app.lab3.supervisor import Supervisor
+
+    _, llm, mcp, actions = dependencies
+    supervisor = Supervisor(llm, mcp, actions)
+    history = [
+        {"role": "user", "content": "Покажи расписание"},
+        {"role": "assistant", "content": "Занятий нет."},
+        {"role": "user", "content": f"Напомни мне через {interval} {body}"},
+    ]
+    now = datetime.fromisoformat(instant)
+    result = await supervisor.generate(
+        100, history, 0.3, "Europe/Berlin", now=now, timezone_configured=True
+    )
+    assert result.pending_action_id
+    arguments = actions.create.await_args.kwargs["arguments"]
+    assert arguments["text"] == body
+    assert datetime.fromisoformat(arguments["remind_at"]) == now + timedelta(minutes=minutes)
+    llm.generate_with_tools.assert_not_awaited()
+    mcp.call_tool.assert_not_awaited()
+    history.extend(
+        [
+            {"role": "assistant", "content": result.text},
+            {"role": "user", "content": "Чем отличается список от кортежа в Python?"},
+        ]
+    )
+    llm.generate.return_value = "Список изменяем."
+    answer = await supervisor.generate(100, history, 0.3, "Europe/Berlin")
+    assert answer.text == "Список изменяем."
+    assert not answer.used_tools

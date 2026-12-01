@@ -1,10 +1,14 @@
 import asyncio
+from datetime import datetime
 from time import perf_counter
+from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from app.agent.agent import Agent, AgentResult
 from app.agent.audit import describe_decision
 from app.config import Settings
+from app.lab3.repository import Lab3Repository
+from app.lab3.telemetry import stages
 from app.llm.client import LLMClient
 from app.mcp_client.client import MCPClient, MCPError
 from app.prompts import Mode, get_prompt
@@ -28,6 +32,7 @@ class AssistantService:
         timezones: TimezoneRepository | None = None,
         pending_actions: PendingActionRepository | None = None,
         audit: AuditRepository | None = None,
+        trace_store: Lab3Repository | None = None,
     ) -> None:
         self._llm = llm
         self._users = users
@@ -38,6 +43,7 @@ class AssistantService:
         self._timezones = timezones
         self._pending_actions = pending_actions
         self._audit = audit
+        self._trace_store = trace_store
         self._locks: dict[int, asyncio.Lock] = {}
 
     def _get_lock(self, user_id: int) -> asyncio.Lock:
@@ -85,6 +91,7 @@ class AssistantService:
         user_id: int,
         text: str,
         reply_action_id: str | None = None,
+        requested_at: datetime | None = None,
     ) -> AgentResult:
         if self._agent is None:
             response = await self.generate(
@@ -130,14 +137,22 @@ class AssistantService:
                         temperature=user.temperature,
                         timezone_name=timezone_name,
                         timezone_configured=timezone_configured,
+                        **({"now": requested_at} if requested_at else {}),
                         **({"reply_action_id": reply_action_id} if reply_action_id else {}),
                     )
 
                 else:
-                    response = await self._llm.generate(
-                        messages=context,
-                        temperature=user.temperature,
-                    )
+                    spans = []
+                    token = stages.set(spans)
+                    try:
+                        response = await self._llm.generate(
+                            messages=context,
+                            temperature=user.temperature,
+                        )
+                    finally:
+                        stages.reset(token)
+                    if self._trace_store is not None:
+                        await self._trace_store.trace(user_id, uuid4(), spans)
 
                     result = AgentResult(text=response)
 

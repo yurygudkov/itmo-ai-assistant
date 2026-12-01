@@ -35,6 +35,7 @@ class MCPClient:
         {
             "get_schedule",
             "get_weather",
+            "search_materials",
             "add_reminder",
         }
     )
@@ -42,6 +43,7 @@ class MCPClient:
     ALLOWED_RESOURCES = frozenset(
         {
             "schedule://current-week",
+            "materials://catalog",
         }
     )
 
@@ -49,6 +51,7 @@ class MCPClient:
         {
             "get_schedule",
             "get_weather",
+            "search_materials",
         }
     )
 

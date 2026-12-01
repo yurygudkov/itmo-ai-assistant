@@ -24,10 +24,14 @@ async def test_independent_mcp_client_discovers_server_and_rejects_reminder():
                 resources = await session.list_resources()
 
                 assert {tool.name for tool in tools.tools} == {
+                    "search_materials",
                     "get_schedule",
                     "get_weather",
                     "add_reminder",
                 }
+                assert next(
+                    tool.description for tool in tools.tools if tool.name == "search_materials"
+                )
                 assert all(tool.input_schema for tool in tools.tools)
                 assert all(tool.output_schema for tool in tools.tools)
                 reminder_tool = next(tool for tool in tools.tools if tool.name == "add_reminder")
@@ -37,8 +41,12 @@ async def test_independent_mcp_client_discovers_server_and_rejects_reminder():
                     "remind_at",
                 }
                 assert {str(resource.uri) for resource in resources.resources} == {
+                    "materials://catalog",
                     "schedule://current-week",
                 }
+
+                catalog = await session.read_resource("materials://catalog")
+                assert "reliability" in catalog.contents[0].text
 
                 result = await session.call_tool(
                     "add_reminder",

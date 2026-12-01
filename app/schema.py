@@ -1,5 +1,7 @@
 import asyncpg
 
+from app.lab3.repository import DDL
+
 
 async def initialize_schema(pool: asyncpg.Pool) -> None:
     async with pool.acquire() as connection:
@@ -159,3 +161,5 @@ async def initialize_schema(pool: asyncpg.Pool) -> None:
                 CREATE INDEX IF NOT EXISTS messages_user_id_id_idx
                 ON messages (user_id, id);
             """)
+
+            await connection.execute(DDL)

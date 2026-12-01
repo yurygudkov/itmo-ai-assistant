@@ -1,5 +1,6 @@
 import asyncio
 from contextlib import suppress
+from datetime import datetime, tzinfo
 
 from aiogram import F, Router
 from aiogram.enums import ChatAction
@@ -56,6 +57,12 @@ async def handle_message(
         result = await assistant.generate_agent(
             user_id=message.chat.id,
             text=message.text,
+            **(
+                {"requested_at": message.date}
+                if isinstance(getattr(message, "date", None), datetime)
+                and isinstance(message.date.tzinfo, tzinfo)
+                else {}
+            ),
             **({"reply_action_id": reply_action_id} if reply_action_id else {}),
         )
 
