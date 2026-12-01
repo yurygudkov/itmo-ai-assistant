@@ -1,0 +1,177 @@
+{
+  "generated_at": "2026-12-01T15:26:56.618721+00:00",
+  "model": [
+    "yandexgpt-lite",
+    "latest"
+  ],
+  "temperature": 0.3,
+  "context": {
+    "now": "2026-10-12T09:00:00+03:00",
+    "timezone": "Europe/Moscow",
+    "city": "Санкт-Петербург, Россия"
+  },
+  "adapters": "Real LLM and read-only MCP. Pending actions and traces stored in memory.",
+  "correct": null,
+  "total": 8,
+  "results": [
+    {
+      "id": "1",
+      "query": "Какая сейчас погода в городе Springfield?",
+      "actual_target": "lifestyle",
+      "confidence": 0.9,
+      "tools": [
+        "get_weather"
+      ],
+      "duration_ms": 13920,
+      "llm_usage": [
+        {
+          "input_tokens": 95,
+          "output_tokens": 36
+        },
+        {
+          "input_tokens": 990,
+          "output_tokens": 11
+        }
+      ],
+      "status": "success",
+      "pending_confirmation": false,
+      "reply": "Найдено несколько городов. Уточните страну или регион.\n1. Спрингфилд, Миссури, США\n2. Спрингфилд, Иллинойс, США\n3. Спрингфилд, Массачусетс, США\n4. Спрингфилд, Огайо, США\n5. Спрингфилд, Теннесси, США\n6. Спрингфилд, Кентукки, США\n7. Спрингфилд, Джорджия, США\n8. Спрингфилд, Колорадо, США\n9. Спрингфилд, Орегон, США\n10. Спрингфилд, Вирджиния, США",
+      "correct": null
+    },
+    {
+      "id": "2",
+      "query": "1",
+      "actual_target": "lifestyle",
+      "confidence": 1.0,
+      "tools": [
+        "get_weather"
+      ],
+      "duration_ms": 12126,
+      "llm_usage": [],
+      "status": "success",
+      "pending_confirmation": false,
+      "reply": "Спрингфилд, США: 7.2 °C, Ясно, ветер 20.3 km/h",
+      "correct": null
+    },
+    {
+      "id": "3",
+      "query": "Напомни завтра в 15:00 проверить задачу.",
+      "actual_target": "schedule",
+      "confidence": 0.9,
+      "tools": [],
+      "duration_ms": 8746,
+      "llm_usage": [
+        {
+          "input_tokens": 101,
+          "output_tokens": 35
+        },
+        {
+          "input_tokens": 1122,
+          "output_tokens": 44
+        }
+      ],
+      "status": "pending_confirmation",
+      "pending_confirmation": true,
+      "reply": "Подтвердите создание напоминания.\n\nТекст: проверить задачу\nДата: 13.10.2026\nВремя: 15:00 (UTC+03:00)\nЧасовой пояс: Europe/Moscow\n\nПодтверждение действительно 5 минут.",
+      "correct": null
+    },
+    {
+      "id": "4",
+      "query": "Напомни завтра в 17:20 взять книгу.",
+      "actual_target": "schedule",
+      "confidence": 0.9,
+      "tools": [],
+      "duration_ms": 8568,
+      "llm_usage": [
+        {
+          "input_tokens": 101,
+          "output_tokens": 35
+        },
+        {
+          "input_tokens": 1121,
+          "output_tokens": 44
+        }
+      ],
+      "status": "pending_confirmation",
+      "pending_confirmation": true,
+      "reply": "Подтвердите создание напоминания.\n\nТекст: взять книгу\nДата: 13.10.2026\nВремя: 17:20 (UTC+03:00)\nЧасовой пояс: Europe/Moscow\n\nПодтверждение действительно 5 минут.",
+      "correct": null
+    },
+    {
+      "id": "5",
+      "query": "Что такое идемпотентность по учебным материалам?",
+      "actual_target": "knowledge",
+      "confidence": 0.9,
+      "tools": [
+        "materials://catalog",
+        "search_materials"
+      ],
+      "duration_ms": 15281,
+      "llm_usage": [
+        {
+          "input_tokens": 98,
+          "output_tokens": 37
+        }
+      ],
+      "status": "success",
+      "pending_confirmation": false,
+      "reply": "[reliability] Идемпотентность и доставка\nИдемпотентность означает одинаковый наблюдаемый эффект после повторения одной операции. Постоянный идентификатор события и уникальное ограничение БД защищают от повторной подготовки. После сетевого тайм-аута получатель мог уже получить сообщение, поэтому повторная отправка требует осознанного компромисса.",
+      "correct": null
+    },
+    {
+      "id": "6",
+      "query": "Покажи расписание на завтра.",
+      "actual_target": "schedule",
+      "confidence": 0.9,
+      "tools": [
+        "get_schedule"
+      ],
+      "duration_ms": 12212,
+      "llm_usage": [
+        {
+          "input_tokens": 94,
+          "output_tokens": 36
+        },
+        {
+          "input_tokens": 987,
+          "output_tokens": 19
+        }
+      ],
+      "status": "success",
+      "pending_confirmation": false,
+      "reply": "Расписание на эту дату недоступно.",
+      "correct": null
+    },
+    {
+      "id": "7",
+      "query": "Объясни разницу между списком и кортежем.",
+      "actual_target": "general",
+      "confidence": null,
+      "tools": [],
+      "duration_ms": 1738,
+      "llm_usage": [
+        {
+          "input_tokens": 479,
+          "output_tokens": 125
+        }
+      ],
+      "status": "success",
+      "pending_confirmation": false,
+      "reply": "**Список** в программировании — это изменяемая структура данных, которая позволяет хранить несколько элементов. В большинстве языков программирования списки можно модифицировать: добавлять, удалять или изменять элементы.\n\n**Кортеж** — это неизменяемая структура данных, которая также может содержать несколько элементов. После создания кортежа его нельзя изменить.\n\nОсновное различие между списком и кортежем заключается в их изменяемости: списки можно модифицировать, а кортежи — нет. Это делает кортежи более подходящими для ситуаций, где необходимо сохранить данные в неизменном виде, например, в качестве ключей в словарях или элементов в множествах.",
+      "correct": null
+    },
+    {
+      "id": "8",
+      "query": "Хочу одновременно узнать погоду и расписание, с чего начать?",
+      "actual_target": "clarify",
+      "confidence": 1.0,
+      "tools": [],
+      "duration_ms": 0,
+      "llm_usage": [],
+      "status": "success",
+      "pending_confirmation": false,
+      "reply": "Уточните, что нужно: расписание, учебные материалы или погода?",
+      "correct": null
+    }
+  ]
+}

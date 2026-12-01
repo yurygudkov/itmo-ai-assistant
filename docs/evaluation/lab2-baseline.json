@@ -1,0 +1,205 @@
+{
+    "model": "gpt://b1g7ruonhvdrgm6ugkk3/yandexgpt-lite/latest",
+    "temperature": 0.3,
+    "evaluation_context": {
+        "now": "2026-10-12T09:00:00+03:00",
+        "timezone": "Europe/Moscow"
+    },
+    "metrics": {
+        "total_cases": 12,
+        "correct_actions": 12,
+        "action_accuracy": 1.0,
+        "tool_cases": 9,
+        "correct_arguments": 5,
+        "arguments_accuracy": 0.5555555555555556,
+        "passed": false
+    },
+    "results": [
+        {
+            "id": "weather_1",
+            "query": "Какая сейчас погода в Санкт-Петербурге?",
+            "expected_action": "get_weather",
+            "actual_action": "get_weather",
+            "expected_arguments": {
+                "city": "Санкт-Петербург"
+            },
+            "actual_arguments": {
+                "city": "Saint Petersburg"
+            },
+            "action_correct": true,
+            "arguments_correct": false,
+            "response": "",
+            "duration_ms": 575
+        },
+        {
+            "id": "weather_2",
+            "query": "Нужен ли сегодня зонт в Казани?",
+            "expected_action": "get_weather",
+            "actual_action": "get_weather",
+            "expected_arguments": {
+                "city": "Казань"
+            },
+            "actual_arguments": {
+                "city": "Kazan"
+            },
+            "action_correct": true,
+            "arguments_correct": false,
+            "response": "",
+            "duration_ms": 530
+        },
+        {
+            "id": "weather_3",
+            "query": "Сколько сейчас градусов в Тбилиси, Грузия?",
+            "expected_action": "get_weather",
+            "actual_action": "get_weather",
+            "expected_arguments": {
+                "city": "Тбилиси, Грузия"
+            },
+            "actual_arguments": {
+                "city": "Tbilisi, Georgia"
+            },
+            "action_correct": true,
+            "arguments_correct": false,
+            "response": "",
+            "duration_ms": 583
+        },
+        {
+            "id": "schedule_1",
+            "query": "Какие занятия у меня сегодня?",
+            "expected_action": "get_schedule",
+            "actual_action": "get_schedule",
+            "expected_arguments": {
+                "date": "2026-10-12"
+            },
+            "actual_arguments": {
+                "date": "2026-10-12"
+            },
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "",
+            "duration_ms": 661
+        },
+        {
+            "id": "schedule_2",
+            "query": "Покажи расписание на завтра.",
+            "expected_action": "get_schedule",
+            "actual_action": "get_schedule",
+            "expected_arguments": {
+                "date": "2026-10-13"
+            },
+            "actual_arguments": {
+                "date": "2026-10-13"
+            },
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "",
+            "duration_ms": 589
+        },
+        {
+            "id": "schedule_3",
+            "query": "Есть ли у меня пары в ближайшее воскресенье?",
+            "expected_action": "get_schedule",
+            "actual_action": "get_schedule",
+            "expected_arguments": {
+                "date": "2026-10-18"
+            },
+            "actual_arguments": {
+                "date": "2026-10-16"
+            },
+            "action_correct": true,
+            "arguments_correct": false,
+            "response": "",
+            "duration_ms": 638
+        },
+        {
+            "id": "reminder_1",
+            "query": "Напомни завтра в 18:30 отправить отчёт.",
+            "expected_action": "add_reminder",
+            "actual_action": "add_reminder",
+            "expected_arguments": {
+                "text": "отправить отчёт",
+                "remind_at": "2026-10-13T18:30:00+03:00"
+            },
+            "actual_arguments": {
+                "remind_at": "2026-10-13T18:30:00+03:00",
+                "text": "отправить отчёт"
+            },
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "",
+            "duration_ms": 1031
+        },
+        {
+            "id": "reminder_2",
+            "query": "Напомни 15 октября в 09:00 проверить расписание.",
+            "expected_action": "add_reminder",
+            "actual_action": "add_reminder",
+            "expected_arguments": {
+                "text": "проверить расписание",
+                "remind_at": "2026-10-15T09:00:00+03:00"
+            },
+            "actual_arguments": {
+                "remind_at": "2026-10-15T09:00:00+03:00",
+                "text": "проверить расписание"
+            },
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "",
+            "duration_ms": 984
+        },
+        {
+            "id": "reminder_3",
+            "query": "Через два часа напомни сделать перерыв.",
+            "expected_action": "add_reminder",
+            "actual_action": "add_reminder",
+            "expected_arguments": {
+                "text": "сделать перерыв",
+                "remind_at": "2026-10-12T11:00:00+03:00"
+            },
+            "actual_arguments": {
+                "remind_at": "2026-10-12T11:00:00+03:00",
+                "text": "сделать перерыв"
+            },
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "",
+            "duration_ms": 930
+        },
+        {
+            "id": "respond_1",
+            "query": "Кратко объясни разницу между списком и кортежем в Python.",
+            "expected_action": "respond",
+            "actual_action": "respond",
+            "expected_arguments": {},
+            "actual_arguments": {},
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "**Список** в Python — это изменяемая структура данных, которая позволяет хранить набор элементов в определённом порядке. Элементы списка можно добавлять, удалять или изменять.\n\n**Кортеж** в Python — это неизменяемая структура данных, которая также хранит набор элементов в определённом порядке. После создания кортежа его элементы нельзя изменить.\n\n**Пример:**\n```python\nmy_list = [1, 2, 3, 4, 5]  # список\nmy_tuple = (1, 2, 3, 4, 5)  # кортеж\n\nmy_list[0] = 10  # можно изменить элемент списка\n# my_tuple[0] = 10  # попытка изменить элемент кортежа вызовет ошибку\n```",
+            "duration_ms": 2627
+        },
+        {
+            "id": "respond_2",
+            "query": "Переведи на английский: лабораторная работа завершена.",
+            "expected_action": "respond",
+            "actual_action": "respond",
+            "expected_arguments": {},
+            "actual_arguments": {},
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "The laboratory work is completed.",
+            "duration_ms": 515
+        },
+        {
+            "id": "clarify_1",
+            "query": "Напомни вечером про лабораторную.",
+            "expected_action": "clarify",
+            "actual_action": "clarify",
+            "expected_arguments": {},
+            "actual_arguments": {},
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "Уточните, пожалуйста, на какое время вечером нужно поставить напоминание о лабораторной работе?",
+            "duration_ms": 675
+        }
+    ]
+}
