@@ -1,3 +1,6 @@
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 from aiogram import F, Router
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import Message
@@ -20,6 +23,9 @@ START_TEXT = (
     "/settings — текущие настройки\n"
     "/settings 0.3 — изменение temperature\n"
     "/reset — очистка истории диалога\n\n"
+    "/tools — список доступных инструментов и ресурсов.\n"
+    "/timezone — просмотр и изменение часового пояса.\n"
+    "/why — информация о последнем решении агента.\n\n"
     "Выбери режим и отправь сообщение."
 )
 
@@ -112,5 +118,92 @@ async def reset(
 
     await message.answer(
         "История диалога очищена. Настройки сохранены.",
+        parse_mode=None,
+    )
+
+
+@router.message(Command("tools"))
+async def show_tools(
+    message: Message,
+    assistant: AssistantService,
+) -> None:
+    response = await assistant.get_tools()
+
+    await message.answer(
+        response,
+        parse_mode=None,
+    )
+
+
+@router.message(Command("timezone"))
+async def change_timezone(
+    message: Message,
+    command: CommandObject,
+    assistant: AssistantService,
+) -> None:
+    if not command.args:
+        timezone_name, configured = await assistant.get_timezone_state(
+            user_id=message.chat.id,
+        )
+        local_time = datetime.now(ZoneInfo(timezone_name))
+
+        if configured:
+            state_text = "Часовой пояс настроен."
+
+        else:
+            state_text = "Часовой пояс ещё не настроен."
+
+        await message.answer(
+            f"{state_text}\n"
+            f"Текущее значение: {timezone_name}\n"
+            f"Текущее локальное время: {local_time:%d.%m.%Y %H:%M:%S}\n\n"
+            "Для изменения используйте:\n"
+            "/timezone Europe/Moscow\n"
+            "/timezone Europe/Amsterdam\n"
+            "/timezone Asia/Yekaterinburg",
+            parse_mode=None,
+        )
+
+        return
+
+    timezone_name = command.args.strip()
+
+    try:
+        await assistant.set_timezone(
+            user_id=message.chat.id,
+            timezone_name=timezone_name,
+        )
+
+    except ValueError as error:
+        await message.answer(
+            f"{error}\n\n"
+            "Используйте часовой пояс в формате IANA.\n"
+            "Например: /timezone Europe/Moscow",
+            parse_mode=None,
+        )
+
+        return
+
+    local_time = datetime.now(ZoneInfo(timezone_name))
+
+    await message.answer(
+        f"Часовой пояс изменён: {timezone_name}\n"
+        f"Текущее локальное время: "
+        f"{local_time:%d.%m.%Y %H:%M:%S}",
+        parse_mode=None,
+    )
+
+
+@router.message(Command("why"))
+async def show_last_decision(
+    message: Message,
+    assistant: AssistantService,
+) -> None:
+    response = await assistant.get_last_decision(
+        user_id=message.chat.id,
+    )
+
+    await message.answer(
+        response,
         parse_mode=None,
     )

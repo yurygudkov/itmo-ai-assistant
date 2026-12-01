@@ -4,7 +4,12 @@ from contextlib import suppress
 from aiogram import F, Router
 from aiogram.enums import ChatAction
 from aiogram.exceptions import TelegramAPIError
-from aiogram.types import Message
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Message,
+)
 
 from app.handlers.utils import split_message
 from app.llm.client import LLMError
@@ -39,11 +44,22 @@ async def handle_message(
 
     typing_task = asyncio.create_task(show_typing(message))
 
+    reply = getattr(message, "reply_to_message", None)
+    reply_action_id = None
+    if isinstance(reply, Message) and reply.reply_markup:
+        for row in reply.reply_markup.inline_keyboard:
+            for button in row:
+                if button.callback_data and button.callback_data.startswith("confirm:"):
+                    reply_action_id = button.callback_data.removeprefix("confirm:")
+
     try:
-        response = await assistant.generate(
+        result = await assistant.generate_agent(
             user_id=message.chat.id,
             text=message.text,
+            **({"reply_action_id": reply_action_id} if reply_action_id else {}),
         )
+
+        response = result.text
 
     except (LLMError, ContextLimitError) as error:
         await message.answer(
@@ -58,8 +74,98 @@ async def handle_message(
         with suppress(asyncio.CancelledError):
             await typing_task
 
-    for part in split_message(response):
-        await message.answer(
-            part,
-            parse_mode=None,
+    keyboard = None
+
+    if result.pending_action_id is not None:
+        keyboard = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(
+                        text="Подтвердить",
+                        callback_data=(f"confirm:{result.pending_action_id}"),
+                    ),
+                    InlineKeyboardButton(
+                        text="Отменить",
+                        callback_data=(f"cancel:{result.pending_action_id}"),
+                    ),
+                ],
+            ],
         )
+
+    parts = split_message(response)
+
+    for index, part in enumerate(parts):
+        if keyboard is not None and index == len(parts) - 1:
+            await message.answer(
+                part,
+                parse_mode=None,
+                reply_markup=keyboard,
+            )
+
+        else:
+            await message.answer(
+                part,
+                parse_mode=None,
+            )
+
+
+@router.callback_query(
+    F.message.chat.type == "private",
+    F.data.startswith("confirm:"),
+)
+async def handle_confirmation(
+    callback: CallbackQuery,
+    assistant: AssistantService,
+) -> None:
+    if not callback.data:
+        await callback.answer()
+        return
+
+    if not isinstance(callback.message, Message):
+        await callback.answer()
+        return
+
+    action_id = callback.data.split(":", 1)[1]
+
+    await callback.answer()
+
+    response = await assistant.confirm_action(
+        user_id=callback.from_user.id,
+        action_id=action_id,
+    )
+
+    await callback.message.answer(
+        response,
+        parse_mode=None,
+    )
+
+
+@router.callback_query(
+    F.message.chat.type == "private",
+    F.data.startswith("cancel:"),
+)
+async def handle_cancellation(
+    callback: CallbackQuery,
+    assistant: AssistantService,
+) -> None:
+    if not callback.data:
+        await callback.answer()
+        return
+
+    if not isinstance(callback.message, Message):
+        await callback.answer()
+        return
+
+    action_id = callback.data.split(":", 1)[1]
+
+    await callback.answer()
+
+    response = await assistant.cancel_action(
+        user_id=callback.from_user.id,
+        action_id=action_id,
+    )
+
+    await callback.message.answer(
+        response,
+        parse_mode=None,
+    )

@@ -1,0 +1,248 @@
+{
+    "model": "gpt://b1g7ruonhvdrgm6ugkk3/yandexgpt-lite/latest",
+    "temperature": 0.3,
+    "generated_at": "2026-12-01T14:18:22.222692+00:00",
+    "evaluation_context": {
+        "now": "2026-10-12T09:00:00+03:00",
+        "timezone": "Europe/Moscow"
+    },
+    "metrics": {
+        "total_cases": 12,
+        "correct_actions": 12,
+        "action_accuracy": 1.0,
+        "tool_cases": 9,
+        "correct_arguments": 8,
+        "arguments_accuracy": 0.8888888888888888,
+        "passed": true
+    },
+    "results": [
+        {
+            "id": "weather_1",
+            "query": "Какая сейчас погода в Санкт-Петербурге?",
+            "expected_action": "get_weather",
+            "actual_action": "get_weather",
+            "expected_arguments": {
+                "city": "Санкт-Петербург"
+            },
+            "actual_arguments": {
+                "city": "Санкт-Петербург"
+            },
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "Сервис погоды не вернул температуру.",
+            "agent_status": "success",
+            "used_tools": [
+                "get_weather"
+            ],
+            "duration_ms": 472
+        },
+        {
+            "id": "weather_2",
+            "query": "Нужен ли сегодня зонт в Казани?",
+            "expected_action": "get_weather",
+            "actual_action": "get_weather",
+            "expected_arguments": {
+                "city": "Казань"
+            },
+            "actual_arguments": {
+                "city": "Казань"
+            },
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "Сервис погоды не вернул температуру.",
+            "agent_status": "success",
+            "used_tools": [
+                "get_weather"
+            ],
+            "duration_ms": 259
+        },
+        {
+            "id": "weather_3",
+            "query": "Сколько сейчас градусов в Тбилиси, Грузия?",
+            "expected_action": "get_weather",
+            "actual_action": "get_weather",
+            "expected_arguments": {
+                "city": "Тбилиси, Грузия"
+            },
+            "actual_arguments": {
+                "city": "Тбилиси"
+            },
+            "action_correct": true,
+            "arguments_correct": false,
+            "response": "Сервис погоды не вернул температуру.",
+            "agent_status": "success",
+            "used_tools": [
+                "get_weather"
+            ],
+            "duration_ms": 246
+        },
+        {
+            "id": "schedule_1",
+            "query": "Какие занятия у меня сегодня?",
+            "expected_action": "get_schedule",
+            "actual_action": "get_schedule",
+            "expected_arguments": {
+                "date": "2026-10-12"
+            },
+            "actual_arguments": {
+                "date": "2026-10-12"
+            },
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "Выбранная дата\nЗанятий нет.",
+            "agent_status": "success",
+            "used_tools": [
+                "get_schedule"
+            ],
+            "duration_ms": 356
+        },
+        {
+            "id": "schedule_2",
+            "query": "Покажи расписание на завтра.",
+            "expected_action": "get_schedule",
+            "actual_action": "get_schedule",
+            "expected_arguments": {
+                "date": "2026-10-13"
+            },
+            "actual_arguments": {
+                "date": "2026-10-13"
+            },
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "Выбранная дата\nЗанятий нет.",
+            "agent_status": "success",
+            "used_tools": [
+                "get_schedule"
+            ],
+            "duration_ms": 328
+        },
+        {
+            "id": "schedule_3",
+            "query": "Есть ли у меня пары в ближайшее воскресенье?",
+            "expected_action": "get_schedule",
+            "actual_action": "get_schedule",
+            "expected_arguments": {
+                "date": "2026-10-18"
+            },
+            "actual_arguments": {
+                "date": "2026-10-18"
+            },
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "Выбранная дата\nЗанятий нет.",
+            "agent_status": "success",
+            "used_tools": [
+                "get_schedule"
+            ],
+            "duration_ms": 346
+        },
+        {
+            "id": "reminder_1",
+            "query": "Напомни завтра в 18:30 отправить отчёт.",
+            "expected_action": "add_reminder",
+            "actual_action": "add_reminder",
+            "expected_arguments": {
+                "text": "отправить отчёт",
+                "remind_at": "2026-10-13T18:30:00+03:00"
+            },
+            "actual_arguments": {
+                "remind_at": "2026-10-13T18:30:00+03:00",
+                "text": "отправить отчёт"
+            },
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "Подтвердите создание напоминания.\n\nТекст: отправить отчёт\nДата: 13.10.2026\nВремя: 18:30 (UTC+03:00)\nЧасовой пояс: Europe/Moscow\n\nПодтверждение действительно 5 минут.",
+            "agent_status": "pending_confirmation",
+            "used_tools": [
+                "add_reminder"
+            ],
+            "duration_ms": 711
+        },
+        {
+            "id": "reminder_2",
+            "query": "Напомни 15 октября в 09:00 проверить расписание.",
+            "expected_action": "add_reminder",
+            "actual_action": "add_reminder",
+            "expected_arguments": {
+                "text": "проверить расписание",
+                "remind_at": "2026-10-15T09:00:00+03:00"
+            },
+            "actual_arguments": {
+                "remind_at": "2026-10-15T09:00:00+03:00",
+                "text": "проверить расписание"
+            },
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "Подтвердите создание напоминания.\n\nТекст: проверить расписание\nДата: 15.10.2026\nВремя: 09:00 (UTC+03:00)\nЧасовой пояс: Europe/Moscow\n\nПодтверждение действительно 5 минут.",
+            "agent_status": "pending_confirmation",
+            "used_tools": [
+                "add_reminder"
+            ],
+            "duration_ms": 833
+        },
+        {
+            "id": "reminder_3",
+            "query": "Через два часа напомни сделать перерыв.",
+            "expected_action": "add_reminder",
+            "actual_action": "add_reminder",
+            "expected_arguments": {
+                "text": "сделать перерыв",
+                "remind_at": "2026-10-12T11:00:00+03:00"
+            },
+            "actual_arguments": {
+                "remind_at": "2026-10-12T11:00:00+03:00",
+                "text": "сделать перерыв"
+            },
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "Подтвердите создание напоминания.\n\nТекст: сделать перерыв\nДата: 12.10.2026\nВремя: 11:00 (UTC+03:00)\nЧасовой пояс: Europe/Moscow\n\nПодтверждение действительно 5 минут.",
+            "agent_status": "pending_confirmation",
+            "used_tools": [
+                "add_reminder"
+            ],
+            "duration_ms": 711
+        },
+        {
+            "id": "respond_1",
+            "query": "Кратко объясни разницу между списком и кортежем в Python.",
+            "expected_action": "respond",
+            "actual_action": "respond",
+            "expected_arguments": {},
+            "actual_arguments": {},
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "**Список** в Python — это изменяемая структура данных, которая позволяет хранить несколько элементов. Элементы в списке могут быть любого типа и могут изменяться в процессе выполнения программы. Списки обозначаются квадратными скобками `[]`.\n\n**Кортеж** в Python — это неизменяемая структура данных, которая также может хранить несколько элементов. Элементы в кортеже могут быть любого типа, но в отличие от списка, кортеж нельзя изменить после его создания. Кортежи обозначаются круглыми скобками `()`.\n\nПример:\n```python\nmy_list = [1, \"string\", 3.14]  # список\nmy_tuple = (1, \"string\", 3.14)  # кортеж\n```",
+            "agent_status": "success",
+            "used_tools": [],
+            "duration_ms": 1776
+        },
+        {
+            "id": "respond_2",
+            "query": "Переведи на английский: лабораторная работа завершена.",
+            "expected_action": "respond",
+            "actual_action": "respond",
+            "expected_arguments": {},
+            "actual_arguments": {},
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "Laboratory work is completed.",
+            "agent_status": "success",
+            "used_tools": [],
+            "duration_ms": 228
+        },
+        {
+            "id": "clarify_1",
+            "query": "Напомни вечером про лабораторную.",
+            "expected_action": "clarify",
+            "actual_action": "clarify",
+            "expected_arguments": {},
+            "actual_arguments": {},
+            "action_correct": true,
+            "arguments_correct": true,
+            "response": "Уточните, пожалуйста, время, когда вы хотите получить напоминание о лабораторной работе. Например, в 18:00 или 20:00?",
+            "agent_status": "success",
+            "used_tools": [],
+            "duration_ms": 523
+        }
+    ]
+}

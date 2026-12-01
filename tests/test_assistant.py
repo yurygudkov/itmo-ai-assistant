@@ -2,6 +2,7 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
+from app.agent.agent import AgentResult
 from app.config import Settings
 from app.llm.client import LLMError
 from app.prompts import Mode, get_prompt
@@ -209,3 +210,257 @@ async def test_reset_clears_only_requested_user(dependencies):
     users.set_temperature.assert_not_awaited()
 
     llm.generate.assert_not_awaited()
+
+
+@pytest.fixture
+def agent_dependencies(dependencies):
+    service, llm, users, messages = dependencies
+
+    agent = Mock(
+        generate=AsyncMock(
+            return_value=AgentResult(
+                text="Agent answer",
+                used_tools=("get_schedule",),
+            ),
+        ),
+    )
+
+    audit = Mock(
+        add=AsyncMock(),
+    )
+
+    settings = Settings(
+        bot_token="unused",
+        postgres_password="unused",
+    )
+
+    service = AssistantService(
+        llm=llm,
+        users=users,
+        messages=messages,
+        settings=settings,
+        agent=agent,
+        audit=audit,
+    )
+
+    return service, llm, users, messages, agent, audit
+
+
+async def test_study_mode_uses_agent(agent_dependencies):
+    service, llm, users, messages, agent, audit = agent_dependencies
+
+    result = await service.generate_agent(
+        user_id=100,
+        text="Какое расписание завтра?",
+    )
+
+    assert result.text == "Agent answer"
+    assert result.used_tools == ("get_schedule",)
+
+    agent.generate.assert_awaited_once_with(
+        user_id=100,
+        messages=[
+            {
+                "role": "system",
+                "content": get_prompt(Mode.STUDY),
+            },
+            {
+                "role": "user",
+                "content": "Какое расписание завтра?",
+            },
+        ],
+        temperature=0.3,
+        timezone_name="Europe/Moscow",
+        timezone_configured=False,
+    )
+
+    llm.generate.assert_not_awaited()
+
+    messages.add_exchange.assert_awaited_once_with(
+        user_id=100,
+        user_message="Какое расписание завтра?",
+        assistant_message="Agent answer",
+    )
+
+
+async def test_translate_mode_without_agent(agent_dependencies):
+    service, llm, users, messages, agent, audit = agent_dependencies
+
+    users.get_or_create.return_value = UserSettings(
+        user_id=100,
+        mode=Mode.TRANSLATE,
+        temperature=0.7,
+    )
+
+    result = await service.generate_agent(
+        user_id=100,
+        text="Сегодня хорошая погода.",
+    )
+
+    assert result.text == "Model answer"
+    assert result.used_tools == ()
+    assert result.pending_action_id is None
+
+    agent.generate.assert_not_awaited()
+
+    llm.generate.assert_awaited_once_with(
+        messages=[
+            {
+                "role": "system",
+                "content": get_prompt(Mode.TRANSLATE),
+            },
+            {
+                "role": "user",
+                "content": "Сегодня хорошая погода.",
+            },
+        ],
+        temperature=0.7,
+    )
+
+    messages.add_exchange.assert_awaited_once_with(
+        user_id=100,
+        user_message="Сегодня хорошая погода.",
+        assistant_message="Model answer",
+    )
+
+
+async def test_quiz_mode_without_agent(agent_dependencies):
+    service, llm, users, messages, agent, audit = agent_dependencies
+
+    users.get_or_create.return_value = UserSettings(
+        user_id=100,
+        mode=Mode.QUIZ,
+        temperature=0.3,
+    )
+
+    result = await service.generate_agent(
+        user_id=100,
+        text="Проверь мои знания ООП.",
+    )
+
+    assert result.text == "Model answer"
+    assert result.used_tools == ()
+    assert result.pending_action_id is None
+
+    agent.generate.assert_not_awaited()
+
+    llm.generate.assert_awaited_once_with(
+        messages=[
+            {
+                "role": "system",
+                "content": get_prompt(Mode.QUIZ),
+            },
+            {
+                "role": "user",
+                "content": "Проверь мои знания ООП.",
+            },
+        ],
+        temperature=0.3,
+    )
+
+    messages.add_exchange.assert_awaited_once_with(
+        user_id=100,
+        user_message="Проверь мои знания ООП.",
+        assistant_message="Model answer",
+    )
+
+
+async def test_audit_without_tools(agent_dependencies):
+    service, llm, users, messages, agent, audit = agent_dependencies
+
+    users.get_or_create.return_value = UserSettings(
+        user_id=100,
+        mode=Mode.TRANSLATE,
+        temperature=0.3,
+    )
+
+    await service.generate_agent(
+        user_id=100,
+        text="Переведи Hello.",
+    )
+
+    audit.add.assert_awaited_once()
+
+    arguments = audit.add.await_args.kwargs
+
+    assert arguments["user_id"] == 100
+    assert arguments["used_tools"] == ()
+    assert arguments["status"] == "success"
+    assert arguments["duration_ms"] >= 0
+
+    assert arguments["reason"] == ("Ответ сформирован без вызова инструментов.")
+
+    agent.generate.assert_not_awaited()
+
+
+async def test_audit_agent_error(agent_dependencies):
+    service, llm, users, messages, agent, audit = agent_dependencies
+
+    agent.generate.return_value = AgentResult(
+        text="Сервис инструментов недоступен.",
+        status="error",
+    )
+
+    result = await service.generate_agent(
+        user_id=100,
+        text="Какое расписание завтра?",
+    )
+
+    assert result.status == "error"
+
+    audit.add.assert_awaited_once()
+
+    arguments = audit.add.await_args.kwargs
+
+    assert arguments["status"] == "error"
+    assert arguments["user_id"] == 100
+    assert arguments["used_tools"] == ()
+    assert "Ошибка" in arguments["reason"]
+
+
+async def test_audit_agent_exception(agent_dependencies):
+    service, llm, users, messages, agent, audit = agent_dependencies
+
+    agent.generate.side_effect = LLMError("Сервис модели недоступен.")
+
+    with pytest.raises(LLMError):
+        await service.generate_agent(
+            user_id=100,
+            text="Вопрос",
+        )
+
+    messages.add_exchange.assert_not_awaited()
+
+    audit.add.assert_awaited_once()
+
+    arguments = audit.add.await_args.kwargs
+
+    assert arguments["status"] == "error"
+    assert arguments["user_id"] == 100
+    assert arguments["duration_ms"] >= 0
+
+
+async def test_audit_pending_confirmation(agent_dependencies):
+    service, llm, users, messages, agent, audit = agent_dependencies
+
+    agent.generate.return_value = AgentResult(
+        text="Подтвердите создание напоминания.",
+        used_tools=("add_reminder",),
+        pending_action_id="test_action",
+        status="pending_confirmation",
+    )
+
+    result = await service.generate_agent(
+        user_id=100,
+        text="Создай напоминание.",
+    )
+
+    assert result.pending_action_id == "test_action"
+
+    audit.add.assert_awaited_once()
+
+    arguments = audit.add.await_args.kwargs
+
+    assert arguments["status"] == "pending_confirmation"
+    assert arguments["used_tools"] == ("add_reminder",)
+    assert arguments["user_id"] == 100

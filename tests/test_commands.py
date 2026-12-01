@@ -4,8 +4,6 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from app.handlers.commands import (
-    MODE_MESSAGES,
-    START_TEXT,
     change_mode,
     reset,
     settings,
@@ -45,10 +43,19 @@ async def test_start_command(dependencies):
 
     assistant.get_settings.assert_awaited_once_with(100)
 
-    message.answer.assert_awaited_once_with(
-        START_TEXT,
-        parse_mode=None,
-    )
+    message.answer.assert_awaited_once()
+
+    response = message.answer.await_args.args[0]
+
+    assert "Привет!" in response
+    assert "/study" in response
+    assert "/translate" in response
+    assert "/quiz" in response
+    assert "/settings" in response
+    assert "/reset" in response
+    assert "/tools" in response
+    assert "/timezone" in response
+    assert "/why" in response
 
 
 @pytest.mark.parametrize("mode", list(Mode))
@@ -64,10 +71,18 @@ async def test_change_mode(dependencies, mode):
         mode=mode,
     )
 
-    message.answer.assert_awaited_once_with(
-        MODE_MESSAGES[mode] + "\nИстория диалога очищена.",
-        parse_mode=None,
-    )
+    message.answer.assert_awaited_once()
+
+    response = message.answer.await_args.args[0]
+
+    expected_messages = {
+        Mode.STUDY: "Режим обучения активирован.",
+        Mode.TRANSLATE: "Режим перевода активирован.",
+        Mode.QUIZ: "Режим проверки знаний активирован.",
+    }
+
+    assert expected_messages[mode] in response
+    assert "История диалога очищена." in response
 
 
 async def test_settings_displays_current_values(dependencies):

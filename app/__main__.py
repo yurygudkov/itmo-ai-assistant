@@ -4,6 +4,7 @@ import logging
 
 from aiogram import Dispatcher
 
+from app.agent.agent import Agent
 from app.config import ConfigError, Settings
 from app.db import create_pool
 from app.handlers.commands import router as commands_router
@@ -11,7 +12,13 @@ from app.handlers.messages import router as messages_router
 from app.health import HealthState, start_health_server
 from app.llm.client import LLMClient
 from app.logging_setup import configure_logging
+from app.mcp_client.client import MCPClient, MCPError
+from app.middlewares.idempotency import UpdateIdempotencyMiddleware
+from app.repositories.audit import AuditRepository
 from app.repositories.messages import MessageRepository
+from app.repositories.pending_actions import PendingActionRepository
+from app.repositories.processed_updates import ProcessedUpdateRepository
+from app.repositories.timezones import TimezoneRepository
 from app.repositories.users import UserRepository
 from app.schema import initialize_schema
 from app.services.assistant import AssistantService
@@ -32,12 +39,40 @@ async def run(settings: Settings) -> None:
         await initialize_schema(state.pool)
         users = UserRepository(state.pool)
         messages = MessageRepository(state.pool)
+        mcp = MCPClient()
+
+        try:
+            discovered_tools = await mcp.list_tools()
+            discovered_resources = await mcp.list_resources()
+            logger.info(
+                "MCP подключён: %s инструментов, %s ресурсов обнаружено.",
+                len(discovered_tools),
+                len(discovered_resources),
+            )
+
+        except MCPError as error:
+            logger.warning("MCP недоступен при запуске: %s", error)
+
+        pending_actions = PendingActionRepository(state.pool)
+        timezones = TimezoneRepository(state.pool)
+        audit = AuditRepository(state.pool)
+
+        agent = Agent(
+            llm=llm,
+            mcp=mcp,
+            pending_actions=pending_actions,
+        )
 
         assistant = AssistantService(
             llm=llm,
             users=users,
             messages=messages,
             settings=settings,
+            agent=agent,
+            mcp=mcp,
+            pending_actions=pending_actions,
+            timezones=timezones,
+            audit=audit,
         )
         logger.info("PostgreSQL подключён: SELECT 1 выполнен.")
 
@@ -55,6 +90,17 @@ async def run(settings: Settings) -> None:
         logger.info("Telegram доступен. Бот @%s запускает polling.", me.username)
 
         dispatcher = Dispatcher()
+
+        processed_updates = ProcessedUpdateRepository(
+            state.pool,
+        )
+
+        dispatcher.update.outer_middleware(
+            UpdateIdempotencyMiddleware(
+                repository=processed_updates,
+            )
+        )
+
         dispatcher.include_router(commands_router)
         dispatcher.include_router(messages_router)
 

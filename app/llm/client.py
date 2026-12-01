@@ -3,7 +3,7 @@ from time import perf_counter
 from uuid import uuid4
 
 from openai import APIError, APITimeoutError, AsyncOpenAI
-from openai.types.chat import ChatCompletionMessageParam
+from openai.types.chat import ChatCompletion, ChatCompletionMessageParam, ChatCompletionToolParam
 
 from app.config import ConfigError, Settings
 
@@ -95,6 +95,50 @@ class LLMClient:
                 request_id,
                 perf_counter() - started,
             )
+
+    async def generate_with_tools(
+        self,
+        messages: list[ChatCompletionMessageParam],
+        tools: list[ChatCompletionToolParam],
+        temperature: float,
+        required_tool: str | None = None,
+    ) -> ChatCompletion:
+        if temperature not in (0.0, 0.3, 0.7, 1.0):
+            raise ValueError("Некорректная температура.")
+
+        try:
+            response = await self._client.chat.completions.create(
+                model=self._model,
+                messages=messages,
+                tools=tools,
+                tool_choice={"type": "function", "function": {"name": required_tool}}
+                if required_tool
+                else "auto",
+                temperature=temperature,
+                max_tokens=self._max_tokens,
+            )
+
+            if not response.choices:
+                raise LLMError("Модель вернула пустой ответ.")
+
+            choice = response.choices[0]
+
+            if choice.finish_reason not in (
+                "stop",
+                "tool_calls",
+            ):
+                raise LLMError("Модель не завершила ответ.")
+
+            if not choice.message.content and not choice.message.tool_calls:
+                raise LLMError("Модель вернула пустой ответ.")
+
+            return response
+
+        except APITimeoutError:
+            raise LLMError("Превышено время ожидания ответа модели.") from None
+
+        except APIError:
+            raise LLMError("Сервис языковой модели недоступен.") from None
 
     async def close(self) -> None:
         await self._client.close()

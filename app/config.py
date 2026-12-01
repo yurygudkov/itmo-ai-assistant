@@ -33,6 +33,22 @@ class Settings:
     history_max_messages: int = 20
     history_max_chars: int = 12000
 
+    @staticmethod
+    def configured_schedule_path(env_file: Path | str = ".env") -> Path | None:
+        values = {
+            **dotenv_values(env_file, interpolate=False),
+            **os.environ,
+        }
+        configured_path = values.get("SCHEDULE_PATH")
+        if not configured_path:
+            return None
+
+        path = Path(str(configured_path)).expanduser()
+        if not path.is_absolute():
+            path = Path.cwd() / path
+
+        return path.resolve()
+
     @classmethod
     def load(
         cls, env_file: Path | str = ".env", *, environ: Mapping[str, str] | None = None
